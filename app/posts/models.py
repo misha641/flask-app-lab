@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, Enum, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, Enum, Integer, String, Text, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.extensions import db
@@ -26,6 +26,9 @@ class Post(db.Model):
              create_constraint=True, validate_strings=True),
         default='other', nullable=False,
     )
+    # Server defaults заповнюють також записи, що існували до другої міграції.
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
+    author: Mapped[str] = mapped_column(String(20), default='Anonymous', server_default='Anonymous', nullable=False)
 
     def __repr__(self):
         return f'<Post id={self.id} title={self.title!r}>'
