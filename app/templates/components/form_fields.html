@@ -1,4 +1,11 @@
 {% macro render_field(field) %}
+{% if field.type == 'BooleanField' %}
+<div class="form-check mb-3">
+    {{ field(class_='form-check-input' ~ (' is-invalid' if field.errors else '')) }}
+    {{ field.label(class_='form-check-label') }}
+    {% for error in field.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+</div>
+{% else %}
 <div class="mb-3">
     {{ field.label(class_='form-label') }}
     {{ field(class_=('form-select' if field.type == 'SelectField' else 'form-control') ~ (' is-invalid' if field.errors else ''), aria_describedby=field.id ~ '-errors', **kwargs) }}
@@ -6,4 +13,5 @@
         {% for error in field.errors %}<div>{{ error }}</div>{% endfor %}
     </div>
 </div>
+{% endif %}
 {% endmacro %}

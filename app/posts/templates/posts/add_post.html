@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from 'components/form_fields.html' import render_field %}
+{% block content %}
+<section class="content-card post-form">
+    <p class="eyebrow">Публікації</p>
+    <h1>{{ title }}</h1>
+    <p class="text-body-secondary">Активні пости відображаються у списку. Дату й час указуйте в UTC.</p>
+    <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ render_field(form.title) }}
+        {{ render_field(form.content) }}
+        {{ render_field(form.enabled) }}
+        {{ render_field(form.publish_date) }}
+        {{ render_field(form.category) }}
+        <div class="d-flex flex-wrap gap-2">
+            {{ form.submit(class_='btn btn-primary') }}
+            <a class="btn btn-outline-secondary" href="{{ url_for('posts.detail_post', id=post.id) if post else url_for('posts.all_posts') }}">Скасувати</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

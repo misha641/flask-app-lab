@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<article class="content-card post-detail">
+    <a href="{{ url_for('posts.all_posts') }}">← Усі пости</a>
+    <p class="eyebrow mt-4">{{ categories[post.category] }}</p>
+    <h1>{{ post.title }}</h1>
+    <p class="text-body-secondary">Автор: {{ post.author }} · <time datetime="{{ post.posted.isoformat() }}Z">{{ post.posted.strftime('%d.%m.%Y %H:%M') }} UTC</time></p>
+    {% if not post.is_active %}<p class="badge text-bg-secondary">Неактивний пост</p>{% endif %}
+    <div class="post-content my-4">{{ post.content }}</div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="{{ url_for('posts.update_post', id=post.id) }}">Редагувати</a>
+        <a class="btn btn-outline-danger" href="{{ url_for('posts.delete_post', id=post.id) }}">Видалити</a>
+    </div>
+</article>
+{% endblock %}

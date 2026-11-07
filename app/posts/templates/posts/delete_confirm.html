@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="content-card post-form">
+    <p class="eyebrow">Підтвердження дії</p>
+    <h1>Видалити пост?</h1>
+    <p>Ви справді хочете видалити пост <strong>{{ post.title }}</strong>?</p>
+    <form method="post" class="d-flex flex-wrap gap-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger" type="submit">Так, видалити</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('posts.detail_post', id=post.id) }}">Скасувати</a>
+    </form>
+</section>
+{% endblock %}
