@@ -33,10 +33,13 @@ def create_app(config_name=None, config_overrides=None):
     from .views import register_routes
     from .users import users_bp
     from .products import products_bp
+    from .posts import post_bp
+    from .posts.models import Post
 
     register_routes(app)
     app.register_blueprint(users_bp)
     app.register_blueprint(products_bp)
+    app.register_blueprint(post_bp)
 
     @app.errorhandler(404)
     def not_found(error):
@@ -54,6 +57,6 @@ def create_app(config_name=None, config_overrides=None):
 
     @app.shell_context_processor
     def shell_context():
-        return {'db': db}
+        return {'db': db, 'Post': Post}
 
     return app

@@ -4,6 +4,8 @@ Flask-застосунок із резюме й контактами Михай�
 
 ## Структура
 
+Частина 2 виконана через справжній `flask shell`: `create_all`, три демонстраційні записи, commit, select/scalars, вибір одного запису, видалення й перевірка, `drop_all`. Перед очищенням перевірено абсолютний шлях `instance/data.sqlite` та вміст `instance`: там був лише щойно створений навчальний файл. Видалено цей файл і порожню папку. Протокол із командами та виводом: `screenshots/lab6/part2-shell.txt` (локальний, не в Git). Початкова модель в окремому коміті має лише id/title/content/posted/category, без author/is_active.
+
 ```text
 flask_app_Venhrynovych/
 ├── run.py
