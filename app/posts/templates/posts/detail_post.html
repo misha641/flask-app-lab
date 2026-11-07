@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('posts.static', filename='css/posts.css') }}">{% endblock %}
 {% block content %}
 <article class="content-card post-detail">
     <a href="{{ url_for('posts.all_posts') }}">← Усі пости</a>

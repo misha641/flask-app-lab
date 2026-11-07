@@ -37,6 +37,10 @@
                            href="{{ url_for('users.profile') }}"{% if request.endpoint == 'users.profile' %} aria-current="page"{% endif %}>Профіль</a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link{% if request.blueprint == 'posts' %} active{% endif %}"
+                           href="{{ url_for('posts.all_posts') }}"{% if request.blueprint == 'posts' %} aria-current="page"{% endif %}>Пости</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link{% if request.endpoint == 'users.login' %} active{% endif %}"
                            href="{{ url_for('users.login') }}"{% if request.endpoint == 'users.login' %} aria-current="page"{% endif %}>Вхід</a>
                     </li>

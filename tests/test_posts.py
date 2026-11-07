@@ -164,6 +164,23 @@ class PostTests(IsolatedAppTestCase):
         for suffix in ['/update', '/delete']:
             self.assertEqual(self.client.post('/post/999' + suffix, data=self.values()).status_code, 404)
 
+    def test_posts_assets_and_shared_navigation(self):
+        for path, mimetype in [('/post/static/css/posts.css', 'text/css'),
+                               ('/post/static/img/default.jpg', 'image/jpeg')]:
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.mimetype, mimetype)
+            self.assertTrue(response.data)
+            response.close()
+        post_id = self.seed()
+        for path in ['/post', '/post/create', f'/post/{post_id}', f'/post/{post_id}/update', f'/post/{post_id}/delete']:
+            page = self.client.get(path).text
+            self.assertIn('/post/static/css/posts.css', page)
+            for url in ['/homepage', '/', '/contacts', '/products/', '/users/profile', '/post']:
+                self.assertIn(f'href="{url}"', page)
+        self.assertIn('/post/static/img/default.jpg', self.client.get('/post').text)
+        self.assertIn('href="/post"', self.client.get('/contacts').text)
+
     def test_failed_transactions_rollback_and_allow_next_request(self):
         post_id = self.seed()
         before = self.records()

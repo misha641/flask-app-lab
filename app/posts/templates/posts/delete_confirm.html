@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('posts.static', filename='css/posts.css') }}">{% endblock %}
 {% block content %}
 <section class="content-card post-form">
     <p class="eyebrow">Підтвердження дії</p>

@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('posts.static', filename='css/posts.css') }}">{% endblock %}
 {% from 'components/form_fields.html' import render_field %}
 {% block content %}
 <section class="content-card post-form">

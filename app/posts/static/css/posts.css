@@ -1,0 +1,41 @@
+.post-card {
+    border: 1px solid var(--line, #dbe4ee);
+    border-radius: 1.25rem;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgb(32 56 79 / 5%);
+}
+
+.post-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    background: #eaf1f7;
+}
+
+.post-category {
+    color: var(--accent);
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.post-card .card-body { padding: 1.5rem; }
+.post-form, .post-detail {
+    padding: 2rem;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+}
+.post-form { max-width: 760px; margin-inline: auto; }
+.post-detail { max-width: 900px; margin-inline: auto; }
+.post-content { white-space: pre-wrap; line-height: 1.8; }
+.post-content, .post-excerpt, .post-card h2, .post-detail h1, .post-form strong {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+    .post-card .card-body { padding: 1.25rem; }
+    .post-image { height: 160px; }
+    .post-form, .post-detail { padding: 1.25rem; }
+}
