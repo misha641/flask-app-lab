@@ -2,7 +2,6 @@ import unittest
 from html import unescape
 from html.parser import HTMLParser
 
-from app import app
 from support import IsolatedAppTestCase
 
 

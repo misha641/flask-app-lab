@@ -1,19 +1,20 @@
-# Лабораторна №5 — Flask-WTF, TinyDB та CRUD товарів
+# Лабораторна №6 — Application factory, SQLAlchemy та пости
 
-Flask-застосунок із резюме й контактами Михайла Венгриновича, головною сторінкою, привітаннями, профілем, cookies і темою. Лабораторна №5 додає контактну Flask-WTF форму, глобальний CSRF-захист, TinyDB, CRUD товарів та зображення. Збережено простий екземпляр `app` і наявні Blueprint; SQLAlchemy та Flask-Login не використовуються.
+Flask-застосунок із резюме й контактами Михайла Венгриновича, головною сторінкою, привітаннями, профілем, cookies і темою. Збережено контактну Flask-WTF форму, глобальний CSRF-захист, TinyDB, CRUD товарів та зображення. Лабораторна №6 переходить на `create_app(config_name)`; SQLAlchemy використовується для постів, товари залишаються в TinyDB. Flask-Login не використовується.
 
 ## Структура
 
 ```text
 flask_app_Venhrynovych/
 ├── run.py
-├── config.py
 ├── .flaskenv
 ├── .gitignore
 ├── requirements.txt
 ├── README.md
 ├── app/
 │   ├── __init__.py
+│   ├── config.py
+│   ├── extensions.py
 │   ├── views.py
 │   ├── forms.py
 │   ├── templates/
@@ -50,11 +51,11 @@ flask_app_Venhrynovych/
     └── support.py
 ```
 
-`app/__init__.py` створює Flask-застосунок, завантажує `config.py`, імпортує основні маршрути та реєструє два Blueprint. Імпорти маршрутів розташовані після створення `app`/Blueprint. Усі сторінки наслідують загальний `base.html`; посилання будуються через `url_for`.
+`app/__init__.py` містить factory `create_app(config_name, config_overrides=None)`. Класи `Config`, `DevelopmentConfig`, `TestingConfig`, `ProductionConfig` розміщено в `app/config.py`. Незалежні `db`, `migrate`, `csrf` із `app/extensions.py` підключаються через `init_app`. Єдиний серверний екземпляр створюється в `run.py`; кожен тест створює власний застосунок. Старі endpoint-и й URL збережено. Загальний шаблон `404.html` повертається зі статусом 404.
 
 ## Запуск у PowerShell
 
-Із кореня проєкту, використовуючи наявне `.venv`. Локальний `.env` із випадковим `SECRET_KEY` уже налаштовано та виключено з Git. `config.py` читає його через наявний `python-dotenv`; змінна середовища `SECRET_KEY` має пріоритет.
+Із кореня проєкту, використовуючи наявне `.venv`. Локальний `.env` із випадковим `SECRET_KEY` уже налаштовано та виключено з Git. Factory читає його через `python-dotenv`; змінні середовища мають пріоритет. `FLASK_CONFIG` обирає development/testing/production. `DATABASE_URL` задає SQL-базу (типово `sqlite:///data.sqlite`, тобто `instance/data.sqlite`). Testing використовує SQLite в пам’яті та окремий тестовий ключ; production вимикає debug і вимагає HTTPS для session-cookie.
 
 Встановлення потрібних залежностей:
 
@@ -76,7 +77,7 @@ flask_app_Venhrynovych/
 .\.venv\Scripts\python.exe -m flask run
 ```
 
-`.flaskenv` містить `FLASK_APP=run.py`, `FLASK_DEBUG=1`, `FLASK_RUN_PORT=8080`. Альтернативний прямий запуск також використовує порт 8080:
+`.flaskenv` містить `FLASK_APP=run.py`, `FLASK_CONFIG=development`, `FLASK_RUN_PORT=8080`. Debug визначається класом конфігурації. Альтернативний прямий запуск також використовує порт 8080:
 
 ```powershell
 .\.venv\Scripts\python.exe run.py

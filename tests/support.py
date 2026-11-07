@@ -5,7 +5,7 @@ from pathlib import Path
 
 from flask.testing import FlaskClient
 
-from app import app
+from app import create_app, db
 
 
 class CSRFClient(FlaskClient):
@@ -27,18 +27,19 @@ class CSRFClient(FlaskClient):
 
 class IsolatedAppTestCase(unittest.TestCase):
     def setUp(self):
-        previous_config = app.config.copy()
-        previous_client = app.test_client_class
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.addCleanup(app.config.update, previous_config)
-        self.addCleanup(setattr, app, 'test_client_class', previous_client)
         self.directory = Path(temporary.name)
-        app.config.update(
-            TESTING=True, SECRET_KEY='test-only-key-not-for-server',
-            PRODUCTS_DB=self.directory / 'data' / 'products.json',
-            CONTACT_LOG=self.directory / 'logs' / 'contacts.log',
-            PRODUCT_UPLOAD_DIR=self.directory / 'uploads',
-        )
-        app.test_client_class = CSRFClient
-        self.client = app.test_client()
+        self.app = create_app('testing', {
+            'PRODUCTS_DB': self.directory / 'data' / 'products.json',
+            'CONTACT_LOG': self.directory / 'logs' / 'contacts.log',
+            'PRODUCT_UPLOAD_DIR': self.directory / 'uploads',
+        })
+        self.addCleanup(self.close_database)
+        self.app.test_client_class = CSRFClient
+        self.client = self.app.test_client()
+
+    def close_database(self):
+        with self.app.app_context():
+            db.session.remove()
+            db.engine.dispose()

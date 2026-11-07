@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="content-card text-center py-5">
+    <p class="eyebrow">Помилка 404</p>
+    <h1>Сторінку не знайдено</h1>
+    <p>Перевірте адресу або поверніться на головну сторінку.</p>
+    <a class="btn btn-primary" href="{{ url_for('home') }}">На головну</a>
+</section>
+{% endblock %}

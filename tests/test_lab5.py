@@ -7,7 +7,6 @@ from unittest.mock import patch
 from PIL import Image
 from tinydb import TinyDB
 
-from app import app
 from app.products.images import remove_image
 from app.products.storage import get_product, list_products, open_database
 from support import IsolatedAppTestCase
@@ -26,7 +25,7 @@ class ContactFormTests(IsolatedAppTestCase):
             page = self.client.get(path)
             self.assertIn('Звернення збережено. Email не надсилався.', page.text)
             self.client.get(path)
-        entries = [json.loads(line) for line in app.config['CONTACT_LOG'].read_text(encoding='utf-8').splitlines()]
+        entries = [json.loads(line) for line in self.app.config['CONTACT_LOG'].read_text(encoding='utf-8').splitlines()]
         self.assertEqual(len(entries), 2)
         self.assertEqual(entries[0]['name'], 'Михайло')
         self.assertEqual(entries[0]['message'], 'Тестове звернення')
@@ -43,7 +42,7 @@ class ContactFormTests(IsolatedAppTestCase):
                 response = self.client.post('/contact', data=data)
                 self.assertEqual(response.status_code, 200)
                 self.assertIn('is-invalid', response.text)
-                self.assertFalse(app.config['CONTACT_LOG'].exists())
+                self.assertFalse(self.app.config['CONTACT_LOG'].exists())
                 if field != 'name':
                     self.assertIn('Михайло', response.text)
 
@@ -51,7 +50,7 @@ class ContactFormTests(IsolatedAppTestCase):
         for name in ['abcd', 'abcdefghij']:
             response = self.client.post('/contact', data={**self.valid_data(), 'name': name, 'phone': '', 'message': 'x'*500})
             self.assertEqual(response.status_code, 302)
-        self.assertEqual(len(app.config['CONTACT_LOG'].read_text(encoding='utf-8').splitlines()), 2)
+        self.assertEqual(len(self.app.config['CONTACT_LOG'].read_text(encoding='utf-8').splitlines()), 2)
 
     def test_log_failure_has_no_success_flash(self):
         with patch('app.views.Path.open', side_effect=OSError('disk unavailable')):
@@ -63,7 +62,7 @@ class ContactFormTests(IsolatedAppTestCase):
 
     def test_log_escapes_newlines_as_one_json_record(self):
         self.client.post('/contact', data={**self.valid_data(), 'message': 'Рядок 1\nРядок 2'})
-        lines = app.config['CONTACT_LOG'].read_text(encoding='utf-8').splitlines()
+        lines = self.app.config['CONTACT_LOG'].read_text(encoding='utf-8').splitlines()
         self.assertEqual(len(lines), 1)
         self.assertEqual(json.loads(lines[0])['message'], 'Рядок 1\nРядок 2')
 
@@ -74,11 +73,11 @@ class ProductCrudTests(IsolatedAppTestCase):
                      'category': 'laptops', 'quantity': '0'}, **changes)
 
     def products(self):
-        with app.app_context():
+        with self.app.app_context():
             return list_products()
 
     def product(self, product_id):
-        with app.app_context():
+        with self.app.app_context():
             return get_product(product_id)
 
     def image(self, format='PNG', filename=None):
@@ -112,7 +111,7 @@ class ProductCrudTests(IsolatedAppTestCase):
         self.assertIn('Товар додано.', self.client.get(f'/product/{product_id}').text)
         self.client.get(f'/product/{product_id}')
         self.assertEqual(len(self.products()), 4)
-        json.loads(app.config['PRODUCTS_DB'].read_text(encoding='utf-8'))
+        json.loads(self.app.config['PRODUCTS_DB'].read_text(encoding='utf-8'))
 
     def test_edit_prefills_and_preserves_identity(self):
         product_id = self.create()
@@ -159,7 +158,7 @@ class ProductCrudTests(IsolatedAppTestCase):
 
     def test_reopen_persists_and_ids_are_not_reused(self):
         product_id = self.create()
-        with TinyDB(app.config['PRODUCTS_DB'], encoding='utf-8') as db:
+        with TinyDB(self.app.config['PRODUCTS_DB'], encoding='utf-8') as db:
             stored = next(p for p in db.table('products').all() if p['id'] == product_id)
         self.assertEqual(stored, self.product(product_id))
         self.client.post(f'/product/{product_id}/delete', data={'confirm': 'yes'})
@@ -168,7 +167,7 @@ class ProductCrudTests(IsolatedAppTestCase):
     def test_seed_once_and_empty_database_stays_empty(self):
         self.assertEqual(len(self.products()), 3)
         self.assertEqual(len(self.products()), 3)
-        with app.app_context(), open_database() as db:
+        with self.app.app_context(), open_database() as db:
             db.table('products').truncate()
         self.assertEqual(self.products(), [])
         self.assertEqual(self.products(), [])
@@ -180,7 +179,7 @@ class ProductCrudTests(IsolatedAppTestCase):
                 product_id = self.create(image=self.image(format, filename))
                 image_path = self.product(product_id)['image']
                 self.assertRegex(image_path, r'^uploads/[a-f0-9]{32}\.(png|jpg|jpeg)$')
-                path = app.config['PRODUCT_UPLOAD_DIR'] / Path(image_path).name
+                path = self.app.config['PRODUCT_UPLOAD_DIR'] / Path(image_path).name
                 self.assertTrue(path.is_file())
                 response = self.client.get('/products/static/' + image_path)
                 self.assertEqual(response.status_code, 200)
@@ -191,7 +190,7 @@ class ProductCrudTests(IsolatedAppTestCase):
     def test_edit_without_image_keeps_old_and_replacement_removes_it(self):
         product_id = self.create(image=self.image())
         original = self.product(product_id)
-        old_path = app.config['PRODUCT_UPLOAD_DIR'] / Path(original['image']).name
+        old_path = self.app.config['PRODUCT_UPLOAD_DIR'] / Path(original['image']).name
         self.client.post(f'/product/{product_id}/edit', data=self.values(name='Keep image'))
         self.assertEqual(self.product(product_id)['image'], original['image'])
         self.assertTrue(old_path.exists())
@@ -200,7 +199,7 @@ class ProductCrudTests(IsolatedAppTestCase):
         self.assertNotEqual(updated['image'], original['image'])
         self.assertEqual(updated['created_at'], original['created_at'])
         self.assertFalse(old_path.exists())
-        new_path = app.config['PRODUCT_UPLOAD_DIR'] / Path(updated['image']).name
+        new_path = self.app.config['PRODUCT_UPLOAD_DIR'] / Path(updated['image']).name
         self.assertTrue(new_path.exists())
         self.client.post(f'/product/{product_id}/delete', data={'confirm': 'yes'})
         self.assertFalse(new_path.exists())
@@ -217,7 +216,7 @@ class ProductCrudTests(IsolatedAppTestCase):
         response = self.client.post('/product/add', data=self.values(image=self.image('JPEG', 'wrong.png')))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.products(), before)
-        self.assertFalse(app.config['PRODUCT_UPLOAD_DIR'].exists())
+        self.assertFalse(self.app.config['PRODUCT_UPLOAD_DIR'].exists())
 
     def test_total_request_limit_returns_friendly_413(self):
         response = self.client.post('/product/add', data=self.values(image=(io.BytesIO(b'x'*(6*1024*1024+1)), 'big.png')))
@@ -227,13 +226,13 @@ class ProductCrudTests(IsolatedAppTestCase):
     def test_failed_database_update_preserves_old_image_and_removes_new(self):
         product_id = self.create(image=self.image())
         before = self.product(product_id)
-        old_files = set(app.config['PRODUCT_UPLOAD_DIR'].iterdir())
+        old_files = set(self.app.config['PRODUCT_UPLOAD_DIR'].iterdir())
         with patch('app.products.views.update_product', side_effect=OSError('write failed')):
             response = self.client.post(f'/product/{product_id}/edit', data=self.values(image=self.image('JPEG')))
         self.assertEqual(response.status_code, 503)
         self.assertNotIn('Товар оновлено.', response.text)
         self.assertEqual(self.product(product_id), before)
-        self.assertEqual(set(app.config['PRODUCT_UPLOAD_DIR'].iterdir()), old_files)
+        self.assertEqual(set(self.app.config['PRODUCT_UPLOAD_DIR'].iterdir()), old_files)
 
     def test_failed_image_save_does_not_create_product(self):
         before = self.products()
@@ -243,13 +242,13 @@ class ProductCrudTests(IsolatedAppTestCase):
         self.assertEqual(self.products(), before)
 
     def test_cleanup_does_not_touch_foreign_files(self):
-        directory = app.config['PRODUCT_UPLOAD_DIR']
+        directory = self.app.config['PRODUCT_UPLOAD_DIR']
         directory.mkdir()
         foreign = directory / 'user-photo.png'
         foreign.write_bytes(b'keep')
         outside = self.directory / 'outside.png'
         outside.write_bytes(b'keep')
-        with app.app_context():
+        with self.app.app_context():
             remove_image('uploads/user-photo.png')
             remove_image('../outside.png')
             remove_image('uploads/../../outside.png')
@@ -273,11 +272,11 @@ class CSRFTests(IsolatedAppTestCase):
             for data in [{}, {'csrf_token': 'invalid'}]:
                 with self.subTest(path=path, data=data):
                     self.assertEqual(self.client.post(path, data=data, csrf=False).status_code, 400)
-        self.assertFalse(app.config['CONTACT_LOG'].exists())
-        self.assertFalse(app.config['PRODUCTS_DB'].exists())
+        self.assertFalse(self.app.config['CONTACT_LOG'].exists())
+        self.assertFalse(self.app.config['PRODUCTS_DB'].exists())
 
     def test_token_from_another_client_is_rejected(self):
-        other = app.test_client()
+        other = self.app.test_client()
         page = other.get('/contact').text
         token = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', page).group(1)
         self.client.get('/contact')

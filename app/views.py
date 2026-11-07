@@ -4,17 +4,13 @@ from pathlib import Path
 
 from flask import current_app, flash, redirect, render_template, request, url_for
 
-from . import app
 from .forms import ContactForm
 
 
-@app.route('/')
 def main():
     return render_template('resume.html', title='Резюме')
 
 
-@app.route('/contact', methods=['GET', 'POST'])
-@app.route('/contacts', methods=['GET', 'POST'])
 def contacts():
     form = ContactForm()
     if form.validate_on_submit():
@@ -35,8 +31,15 @@ def contacts():
     return render_template('contacts.html', title='Контакти', form=form)
 
 
-@app.route('/homepage')
 def home():
     return render_template(
         'homepage.html', title='Головна', agent=request.user_agent,
     )
+
+
+def register_routes(app):
+    # Зберігаємо попередні endpoint-и main, contacts, home та їхні URL.
+    app.add_url_rule('/', view_func=main)
+    app.add_url_rule('/contacts', view_func=contacts, methods=['GET', 'POST'])
+    app.add_url_rule('/contact', view_func=contacts, methods=['GET', 'POST'])
+    app.add_url_rule('/homepage', view_func=home)

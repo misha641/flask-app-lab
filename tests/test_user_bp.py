@@ -1,6 +1,5 @@
 import unittest
 
-from app import app
 from support import IsolatedAppTestCase
 
 

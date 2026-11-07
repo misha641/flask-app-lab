@@ -6,7 +6,6 @@ from xml.etree import ElementTree
 
 from flask import Flask
 
-from app import app
 from support import IsolatedAppTestCase
 
 
@@ -90,12 +89,12 @@ class AppTests(IsolatedAppTestCase):
                 html = response.get_data(as_text=True)
                 self.assertIn('is-invalid', html)
                 self.assertIn('Перевірте позначені поля форми.', html)
-                self.assertFalse(app.config['CONTACT_LOG'].exists())
+                self.assertFalse(self.app.config['CONTACT_LOG'].exists())
                 for value in data.values():
                     self.assertIn(value, html)
 
     def test_wsgi_app_and_mobile_menu_wiring(self):
-        self.assertIsInstance(app, Flask)
+        self.assertIsInstance(self.app, Flask)
         for path in ['/', '/contacts']:
             with self.subTest(path=path):
                 html = self.client.get(path).get_data(as_text=True)

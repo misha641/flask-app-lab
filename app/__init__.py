@@ -1,26 +1,59 @@
+import os
+
+from dotenv import load_dotenv
 from flask import Flask, render_template
-from flask_wtf.csrf import CSRFError, CSRFProtect
+from flask_wtf.csrf import CSRFError
 
-app = Flask(__name__)
-app.config.from_pyfile('../config.py')
-csrf = CSRFProtect(app)
-
-
-@app.errorhandler(CSRFError)
-def csrf_error(error):
-    return render_template('error.html', title='Форму не підтверджено',
-                           message='Токен форми відсутній, неправильний або застарів. Оновіть сторінку та повторіть дію.'), 400
+from .config import PROJECT_ROOT, configurations
+from .extensions import csrf, db, migrate
 
 
-@app.errorhandler(413)
-def upload_too_large(error):
-    return render_template('error.html', title='Завеликий файл',
-                           message='Зображення має бути не більше 5 МБ. Поверніться до форми та оберіть менший файл.'), 413
+def create_app(config_name=None, config_overrides=None):
+    load_dotenv(PROJECT_ROOT / '.env')
+    config_name = config_name or os.environ.get('FLASK_CONFIG', 'development')
+    if config_name not in configurations:
+        raise ValueError(f'Невідома конфігурація: {config_name}')
+    app = Flask(__name__, instance_path=str(PROJECT_ROOT / 'instance'))
+    app.config.from_object(configurations[config_name])
+    # Testing завжди має власну базу; DATABASE_URL не може спрямувати його в робочу.
+    if config_name != 'testing':
+        app.config.update(
+            SECRET_KEY=os.environ.get('SECRET_KEY'),
+            SQLALCHEMY_DATABASE_URI=os.environ.get('DATABASE_URL', 'sqlite:///data.sqlite'),
+        )
+    if config_overrides:
+        app.config.update(config_overrides)
+    if not app.config['SECRET_KEY']:
+        raise RuntimeError('Налаштуйте SECRET_KEY у змінній середовища або локальному .env.')
 
-# Маршрути імпортуємо після створення екземпляра app.
-from . import views
-from .users import users_bp
-from .products import products_bp
+    csrf.init_app(app)
+    db.init_app(app)
+    migrate.init_app(app, db)
 
-app.register_blueprint(users_bp)
-app.register_blueprint(products_bp)
+    from .views import register_routes
+    from .users import users_bp
+    from .products import products_bp
+
+    register_routes(app)
+    app.register_blueprint(users_bp)
+    app.register_blueprint(products_bp)
+
+    @app.errorhandler(404)
+    def not_found(error):
+        return render_template('404.html', title='Сторінку не знайдено'), 404
+
+    @app.errorhandler(CSRFError)
+    def csrf_error(error):
+        return render_template('error.html', title='Форму не підтверджено',
+                               message='Токен форми відсутній, неправильний або застарів. Оновіть сторінку та повторіть дію.'), 400
+
+    @app.errorhandler(413)
+    def upload_too_large(error):
+        return render_template('error.html', title='Завеликий файл',
+                               message='Зображення має бути не більше 5 МБ. Поверніться до форми та оберіть менший файл.'), 413
+
+    @app.shell_context_processor
+    def shell_context():
+        return {'db': db}
+
+    return app

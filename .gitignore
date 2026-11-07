@@ -12,3 +12,10 @@ logs/
 data/
 app/products/static/uploads/
 screenshots/lab5/
+lab6.pdf
+instance/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+screenshots/lab6/

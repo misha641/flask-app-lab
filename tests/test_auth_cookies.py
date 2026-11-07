@@ -5,7 +5,6 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from http.cookies import SimpleCookie
 
-from app import app
 from support import IsolatedAppTestCase
 
 
@@ -174,8 +173,8 @@ class CookieTests(ClientTestCase):
         self.assertIsNone(self.client.get_cookie('lab4_theme'))
 
     def test_configured_session_name_is_reserved(self):
-        app.config['SESSION_COOKIE_NAME'] = 'lab4_auth'
-        self.client = app.test_client()
+        self.app.config['SESSION_COOKIE_NAME'] = 'lab4_auth'
+        self.client = self.app.test_client()
         self.login()
         for key in ['lab4_auth', 'auth']:
             response = self.add_cookie(key=key, follow_redirects=True)
@@ -248,7 +247,7 @@ class CookieTests(ClientTestCase):
                     html = self.client.get('/users/profile').get_data(as_text=True)
                     self.assertIn(f'data-bs-theme="{theme}"', html)
                 # Новий клієнт із лише збереженою cookie теми, після нового входу.
-                new_client = app.test_client()
+                new_client = self.app.test_client()
                 new_client.set_cookie('lab4_theme', cookie.value)
                 new_client.post('/users/login', data={'username': 'misha', 'password': 'lab4pass'})
                 self.assertIn(f'data-bs-theme="{theme}"', new_client.get('/users/profile').get_data(as_text=True))
