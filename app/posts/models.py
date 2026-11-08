@@ -10,7 +10,6 @@ CATEGORIES = [('news', 'Новини'), ('publication', 'Публікації'),
 
 
 def utc_now():
-    # SQLite DateTime зберігає naive datetime. Усі дати цього модуля — UTC.
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
@@ -26,7 +25,7 @@ class Post(db.Model):
              create_constraint=True, validate_strings=True),
         default='other', nullable=False,
     )
-    # Server defaults заповнюють також записи, що існували до другої міграції.
+    
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), nullable=False)
     author: Mapped[str] = mapped_column(String(20), default='Anonymous', server_default='Anonymous', nullable=False)
 
