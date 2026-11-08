@@ -4,10 +4,6 @@ Flask-застосунок із резюме й контактами Михай�
 
 ## Структура
 
-Міграції виконано послідовно: `7524bd91b119` створює `posts` із п’ятьма початковими полями; `634fe0f3d2aa` додає `is_active` та `author`. Друга міграція має SQL defaults `1` / `'Anonymous'`, тому наявні записи отримують коректні значення. Перевірено контрольним записом між міграціями; після перевірки цей запис прибрано. Протокол: `screenshots/lab6/part3-migrations.txt`. `stamp` не використовувався, `create_all` під час запуску відсутній. Після клонування перед сервером виконайте `.\.venv\Scripts\python.exe -m flask db upgrade`.
-
-Частина 2 виконана через справжній `flask shell`: `create_all`, три демонстраційні записи, commit, select/scalars, вибір одного запису, видалення й перевірка, `drop_all`. Перед очищенням перевірено абсолютний шлях `instance/data.sqlite` та вміст `instance`: там був лише щойно створений навчальний файл. Видалено цей файл і порожню папку. Протокол із командами та виводом: `screenshots/lab6/part2-shell.txt` (локальний, не в Git). Початкова модель в окремому коміті має лише id/title/content/posted/category, без author/is_active.
-
 ```text
 flask_app_Venhrynovych/
 ├── run.py
@@ -27,6 +23,7 @@ flask_app_Venhrynovych/
 │   │   ├── resume.html
 │   │   ├── contacts.html
 │   │   ├── error.html
+│   │   ├── 404.html
 │   │   └── components/ (navigation.html, footer.html, form_fields.html)
 │   ├── static/
 │   │   ├── css/styles.css
@@ -35,15 +32,19 @@ flask_app_Venhrynovych/
 │   │   ├── __init__.py
 │   │   ├── views.py
 │   │   └── templates/users/ (hi.html, login.html, profile.html)
-│   └── products/
-│       ├── __init__.py
-│       ├── views.py
-│       ├── forms.py
-│       ├── storage.py
-│       ├── seed.py
-│       ├── images.py
-│       ├── static/ (product-placeholder.svg, uploads/)
-│       └── templates/products/ (products.html, detail_product.html, form.html, image.html)
+│   ├── products/
+│   │   ├── __init__.py, views.py, forms.py
+│   │   ├── storage.py, seed.py, images.py
+│   │   ├── static/ (product-placeholder.svg, uploads/)
+│   │   └── templates/products/ (products.html, detail_product.html, form.html, image.html)
+│   └── posts/
+│       ├── __init__.py, models.py, forms.py, views.py
+│       ├── static/css/posts.css
+│       ├── static/img/default.jpg
+│       └── templates/posts/ (all_posts.html, detail_post.html, add_post.html, delete_confirm.html)
+├── migrations/             # Alembic, обидва скрипти версій у Git
+├── scripts/lab6_demo.py     # безпечна демонстрація на тимчасовій SQL-базі
+├── instance/data.sqlite    # робоча SQL-база постів, не в Git
 ├── data/products.json       # локальні дані, не в Git
 ├── logs/contacts.log        # звернення, не в Git
 └── tests/
@@ -52,6 +53,9 @@ flask_app_Venhrynovych/
     ├── test_products_bp.py
     ├── test_auth_cookies.py
     ├── test_lab5.py
+    ├── test_factory.py
+    ├── test_migrations.py
+    ├── test_posts.py
     └── support.py
 ```
 
@@ -67,7 +71,7 @@ flask_app_Venhrynovych/
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Додано Flask-WTF/WTForms для форм, TinyDB для JSON-сховища, email-validator для перевірки email та Pillow для перевірки вмісту зображень. Попередні залежності збережено.
+Для лабораторної №6 додано Flask-SQLAlchemy, SQLAlchemy і Flask-Migrate (Alembic установлюється як залежність). Наявні Flask-WTF/WTForms, TinyDB, email-validator та Pillow збережено.
 
 Для нової копії проєкту без `.env` ключ можна створити командою, яка не виводить його й відмовляється перезаписувати наявний файл:
 
@@ -75,21 +79,108 @@ flask_app_Venhrynovych/
 .\.venv\Scripts\python.exe -c "import secrets; from pathlib import Path; Path('.env').open('x', encoding='utf-8').write('SECRET_KEY=' + secrets.token_hex(32) + '\n')"
 ```
 
-Запуск сервера:
+Застосування міграцій і запуск сервера (повторний `upgrade` безпечний для актуальної схеми):
 
 ```powershell
+.\.venv\Scripts\python.exe -m flask db upgrade
 .\.venv\Scripts\python.exe -m flask run
 ```
 
-`.flaskenv` містить `FLASK_APP=run.py`, `FLASK_CONFIG=development`, `FLASK_RUN_PORT=8080`. Debug визначається класом конфігурації. Альтернативний прямий запуск також використовує порт 8080:
+`.flaskenv` містить `FLASK_APP=run.py`, `FLASK_CONFIG=development`, `FLASK_RUN_PORT=8080`. Factory встановлює debug за класом; CLI `flask run` керує ним окремо (для локального налагодження: `-m flask --debug run`). Альтернативний прямий запуск також використовує порт 8080:
 
 ```powershell
 .\.venv\Scripts\python.exe run.py
 ```
 
-Зупинка сервера — `Ctrl+C`. Справжній ключ не зберігається в коді. `.venv`, `.env`, кеш Python, методички `lab3.pdf`–`lab5.pdf`, тимчасові файли, робоча база, логи, завантаження та скріншоти виключені з Git. `.vscode/` — незмінені налаштування користувача поза комітами.
+Зупинка сервера — `Ctrl+C`. Справжній ключ не зберігається в коді. `.venv`, `.env`, кеш Python, методички `lab3.pdf`–`lab6.pdf`, `instance/`, тимчасові файли, робочі бази, логи, завантаження та скріншоти виключені з Git. `.vscode/` — незмінені налаштування користувача поза комітами.
 
 Демонстраційні дані входу: **misha / lab4pass**. Це фіксовані навчальні значення, не справжній обліковий запис. Пароль не зберігається в сесії.
+
+## Пости: маршрути й поведінка
+
+| Метод | URL | Дія |
+| --- | --- | --- |
+| GET | http://127.0.0.1:8080/post | Активні пости за датою від новіших до старіших |
+| GET, POST | http://127.0.0.1:8080/post/create | Створити пост |
+| GET | http://127.0.0.1:8080/post/1 | Повний текст, автор, дата й категорія |
+| GET, POST | http://127.0.0.1:8080/post/1/update | Редагувати пост |
+| GET, POST | http://127.0.0.1:8080/post/1/delete | GET — підтвердження; POST із CSRF — видалення |
+| GET | http://127.0.0.1:8080/post/999 | Загальна сторінка 404, якщо id відсутній |
+| GET | http://127.0.0.1:8080/post/static/css/posts.css | Стилі Blueprint |
+| GET | http://127.0.0.1:8080/post/static/img/default.jpg | Локальна піктограма документа |
+
+Після перевірок навчальні записи прибрано. Спочатку створіть пост і використайте id з адреси його сторінки замість `1`; каталог порожній, доки ви не додасте запис.
+
+Модель `Post` у `app/posts/models.py` використовує `Mapped`/`mapped_column` і запити SQLAlchemy 2.x: `db.select`, `db.session.scalars`, `db.get_or_404`. Поля: id, title (150), content, posted, category (news/publication/tech/other), is_active, author (20). Дата за замовчуванням обчислюється callable під час вставки. SQLite зберігає datetime без timezone; у цьому навчальному застосунку всі значення трактуються як UTC, що зазначено у формі та відображенні.
+
+`PostForm` перевіряє заголовок 2–150 символів, непорожній текст, дату/час і допустиму категорію. `enabled` явно записується в `is_active`, `publish_date` — у `posted`. Початкові значення з моделі встановлюються лише для GET; POST зберігає надіслані дані, а відсутній checkbox означає False. Поля author у формі немає: при створенні береться `session['username']`, інакше `Anonymous`; редагування не змінює автора чи id.
+
+Після успіху виконуються commit, flash і redirect (PRG). Невалідна форма не записує дані; при SQLAlchemyError виконується rollback, показується повідомлення й HTTP 503. GET видалення нічого не змінює; «Скасувати» повертає до деталей. CSRF захищає всі POST. Як у методичці, CRUD не вимагає входу; неактивність приховує пост лише зі списку, його деталі доступні за прямим URL. Активні пости з майбутньою датою також показуються: це сортування, а не планувальник публікацій.
+
+Назви з різних прикладів методички узгоджено: `all_posts.html` і `default.jpg`; URL відповідають таблиці завдання. Спільні base.html, Bootstrap 5 і макрос `render_field` збережено, макрос підтримує BooleanField. Картки показують перші 100 символів, деталі — повний текст з екрануванням HTML. Піктограма створена локально; CSS/JPG віддаються через `posts.static`.
+
+## Flask shell, дві міграції та протоколи
+
+Частину 2 фактично виконано через `flask shell` із початковою моделлю з п’яти полів: `db.create_all()`, три демонстраційні записи, commit, select/scalars, вибір одного запису, видалення й перевірка, `db.drop_all()`. Перед очищенням перевірено абсолютний шлях `instance/data.sqlite` та вміст `instance`: там був лише щойно створений навчальний файл. Видалено цей файл і порожню папку. Початкова модель без author/is_active збережена в коміті `7a75ba3`.
+
+Потім фактично виконано `flask db --help`, `flask db init`, `flask db migrate -m "Initial migration"`, `flask db upgrade`. Лише після цього додано поля моделі й виконано `flask db migrate -m "add is_active, author"`, `flask db upgrade`.
+
+- `7524bd91b119` створює таблицю `posts` із п’ятьма початковими полями.
+- `634fe0f3d2aa` додає is_active та author із SQL defaults `1` / `'Anonymous'` і NOT NULL. Це заповнює також наявні записи. Перевірено навчальним записом між міграціями, потім його прибрано.
+- Перевірено схему, `alembic_version` і `flask db check`. У шаблоні Alembic замінено застарілий `get_engine()` на `db.engine`.
+- `stamp` не використовувався. Factory не викликає `create_all`; у звичайній роботі схему змінюють міграції. `create_all`/`drop_all` використовуються лише в навчальній вправі та ізольованих тестах.
+
+Реальні первинні протоколи (UTF-8, без секретів; локальні, не в Git):
+
+```powershell
+Get-Content -Encoding UTF8 .\screenshots\lab6\part2-shell.txt
+Get-Content -Encoding UTF8 .\screenshots\lab6\part3-migrations.txt
+```
+
+Для свіжих скріншотів термінала без очищення основної бази:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/lab6_demo.py shell
+.\.venv\Scripts\python.exe scripts/lab6_demo.py migrations
+```
+
+Скрипт створює нову папку `lab6-demo-*` у системному temp, передає її DATABASE_URL тільки дочірнім процесам і перевіряє фактичний шлях. Shell-вправа працює з поточною моделлю (вже сім полів). Вправа міграцій застосовує наявну першу версію, додає контрольний запис і застосовує другу; повторно `init`/`migrate` не генерує. Первинне генерування обох версій видно в `part3-migrations.txt`. Після повторення прибирається лише створена тимчасова папка, а новий фактичний протокол залишається як `screenshots/lab6/repeat-*.txt`. Обидва сценарії перевірено; хеш робочої SQL-бази не змінився.
+
+Звичайні команди огляду поточної схеми:
+
+```powershell
+.\.venv\Scripts\python.exe -m flask db current
+.\.venv\Scripts\python.exe -m flask db history
+.\.venv\Scripts\python.exe -m flask db check
+.\.venv\Scripts\python.exe -m flask shell
+```
+
+У shell доступні `db` і `Post`; приклад читання: `db.session.scalars(db.select(Post).order_by(Post.posted.desc())).all()`.
+
+Пояснення для захисту: factory створює незалежні застосунки; Config обирає їхні параметри; ORM зіставляє клас Post із рядком SQL-таблиці; session SQLAlchemy накопичує зміни до commit, rollback скасовує невдалу транзакцію; міграції версіонують схему зі збереженням записів. Документація: [Flask-SQLAlchemy](https://flask-sqlalchemy.palletsprojects.com/en/stable/quickstart/), [Flask-Migrate](https://flask-migrate.readthedocs.io/en/latest/).
+
+## Перевірки та докази лабораторної №6
+
+Для CRUD виконано TDD: 13 тестів написано до маршрутів; перший запуск дав очікувані помилки відсутньої реалізації (24 failures у підперевірках, 1 error), після реалізації всі 13 пройшли, потім спільну обробку форми винесено в `post_form`. Протоколи: `tdd-red.txt`, `tdd-green.txt`, `tdd-refactor.txt`. Після оформлення додано ще одну перевірку ресурсів і меню. Разом — **84 тести**, включно з 64 попередніми, 4 factory, 2 міграцій і 14 постів; фінальний вивід — `final-tests.txt`.
+
+Playwright перевірив валідацію, створення гостем/користувачем misha, PRG/flash, список і порядок дат, деталі, редагування дати/активності зі збереженням автора, скасування та підтвердження видалення, JPG і мобільне меню на ширині 390 px без горизонтального переповнення. Два явно тестові пости видалено. У консолі були очікуваний 404 невідомого поста й старий 404 favicon.ico; інших браузерних помилок не виявлено.
+
+Повна папка доказів: `D:\UNIVERSYTY\WebPython\flask_app_Venhrynovych\screenshots\lab6`.
+
+| Скріншот | Сценарій |
+| --- | --- |
+| post-validation.png | Помилки порожніх/закоротких полів |
+| post-create.png | Заповнена форма створення |
+| posts-list.png | Два пости, категорії, дати, картинки та уривки |
+| post-detail.png | Повний текст, Anonymous, успішний flash |
+| post-edit.png | Редагування дати й знятий прапорець |
+| post-delete-confirm.png | Підтвердження з назвою поста й скасуванням |
+| post-deleted.png | Список після підтвердженого видалення |
+| posts-mobile.png | Мобільний список |
+| post-form-mobile.png | Мобільна форма |
+| not-found.png | Спільна сторінка 404 |
+
+Для здачі додайте справжні скріншоти термінала з переглядом двох первинних протоколів, результатом `Ran 84 tests` / `OK`, `git log -6 --oneline`, `git status` і деревом проєкту. Фальшиві зображення термінала не створювалися. Гілка `lab6` локальна; публікація на віддалений сервер не виконувалася.
 
 ## Маршрути лабораторної №5
 
@@ -115,7 +206,7 @@ flask_app_Venhrynovych/
 
 ## Товари, сховище й зображення
 
-- Робоча база: `data/products.json`; шлях у `config.py` визначений від кореня проєкту, незалежно від поточної папки запуску. База відкривається на час операції. Каталоги `data/`, `logs/` та `app/products/static/uploads/` створюються автоматично при першому використанні.
+- Робоча база: `data/products.json`; шлях у `app/config.py` визначений від кореня проєкту, незалежно від поточної папки запуску. База відкривається на час операції. Каталоги `data/`, `logs/` та `app/products/static/uploads/` створюються автоматично при першому використанні.
 - Під час першого створення файла бази додаються Laptop, Phone, PC із точними описами лабораторної №3. Початкова кількість — 0, зображення відсутні. Наявний порожній файл/порожня таблиця не запускають повторне наповнення; видалені товари не відновлюються.
 - Таблиця `products` містить `id`, `name`, `content`, `price`, `category`, `quantity`, `image`, `created_at`. Лічильник у `metadata` забезпечує нові id без повторного використання після видалення. Дата створення — ISO 8601 у UTC; редагування її та id не змінює.
 - Ціна перевіряється як `Decimal`, а в JSON записується рядком із двома знаками після крапки. Допустимо 0.01–999999999.99; більше двох десяткових знаків, нуль, від’ємні значення, NaN та Infinity відхиляються. Валюту не вигадано.
@@ -129,7 +220,7 @@ flask_app_Venhrynovych/
 
 `FlaskForm` об’єднує поля, дані й валідатори; `validate_on_submit()` перевіряє POST. Спільний Jinja-макрос `render_field` у `components/form_fields.html` створює підпис, Bootstrap-поле та блок помилок для обох форм.
 
-`CSRFProtect(app)` увімкнений глобально. Форми Flask-WTF використовують `hidden_tag()`, а форми входу, профілю, cookies, теми й видалення товару містять прихований `csrf_token`. Відсутній, неправильний або застарілий токен дає HTTP 400 без запису даних. Захист не вимикається в тестах: клієнт отримує справжній токен через GET.
+`CSRFProtect()` підключається глобально через `csrf.init_app(app)`. Форми Flask-WTF використовують `hidden_tag()`, а форми входу, профілю, cookies, теми й видалення містять прихований `csrf_token`. Відсутній, неправильний або застарілий токен дає HTTP 400 без запису даних. Захист не вимикається в тестах: клієнт отримує справжній токен через GET.
 
 PRG означає Post/Redirect/Get: після успішного POST сервер перенаправляє браузер на GET. CRUD — Create, Read, Update, Delete: створення, перегляд, редагування й видалення записів. TinyDB надає ці операції над JSON-файлом без SQLAlchemy.
 
@@ -206,7 +297,7 @@ POST-маршрути викликаються кнопками форм про�
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-64 тести стандартної бібліотеки `unittest` із Flask `test_client`. Зміст перевірок лабораторних №2–4 збережено; тести контактної заглушки адаптовано до валідованої форми, а POST-запити — до CSRF. Додано 23 перевірки лабораторної №5.
+84 тести стандартної бібліотеки `unittest` із Flask `test_client`. Зміст попередніх 64 перевірок лабораторних №2–5 збережено й адаптовано до factory; лабораторна №6 додає 20 перевірок конфігурації, міграцій і постів. Нижче наведено збережене покриття попередніх лабораторних.
 
 - Збережені шість перевірок лабораторної №2: сторінки, спільний каркас, секції та якорі, статичні ресурси, форму і підключення мобільного меню.
 - `/homepage`, відображення й HTML-екранування User-Agent, навігацію з усіх сторінок.
@@ -217,7 +308,7 @@ POST-маршрути викликаються кнопками форм про�
 - Видалення сесії та всіх cookies застосунку без відновлення стану входу, нову анонімну CSRF-сесію, збереження сторонніх cookies, перевірку входу в усіх обробниках.
 - Обидві теми, строк дії cookie теми, її використання при повторних запитах і після нового входу, відхилення некоректної теми.
 
-Усі тести використовують тимчасові базу, log-файл і каталог uploads, тестовий ключ та відновлюють конфігурацію після себе. Вони перевіряють контактну валідацію/PRG/помилки запису, CRUD, незмінність id і created_at, ціни/категорії/кількість 0, PNG/JPEG, заміну й очищення файлів, повторне відкриття бази, порожню базу та відхилення некоректного CSRF. Реальні дані користувача тести не змінюють.
+Кожен тест отримує власний застосунок із testing-конфігурацією. SQLite працює в пам’яті, а тести міграцій — із тимчасовим SQLite-файлом; TinyDB, log-файл і uploads також тимчасові. Після тесту SQL-сесія й engine закриваються. Перевіряються контактна валідація/PRG/помилки запису, CRUD, незмінність id і created_at товарів, ціни/категорії/кількість 0, PNG/JPEG, заміна й очищення файлів, повторне відкриття бази, порожня база та відхилення некоректного CSRF. Реальні дані користувача тести не змінюють.
 
 Test client не виконує JavaScript. Через Playwright для лабораторної №5 перевірено помилки й успішне звернення, список/деталі товарів, створення з PNG, редагування із заміною на JPEG, підтверджене видалення, зображення та мобільне меню. Товар `LAB5 TEST product` (id=4) після перевірки видалено разом із зображенням. У локальному log залишено явно тестове звернення `LAB5 browser test`.
 
@@ -237,7 +328,7 @@ Test client не виконує JavaScript. Через Playwright для лаб�
 - `products-mobile.png` — каталог на мобільній ширині.
 - `product-deleted.png` — каталог після видалення тестового товару.
 
-Для здачі додайте скріншоти структури проєкту, `Ran 64 tests` / `OK`, `git log -4 --oneline` та `git status`. Для повторення CRUD створіть окремий тестовий товар через `/product/add`, відкрийте отриманий id, відредагуйте й видаліть його; id може бути більшим за 4.
+Для поточної гілки використовуйте результат `Ran 84 tests` / `OK` та `git log -6 --oneline`. Для повторення CRUD товарів створіть окремий тестовий товар через `/product/add`, відкрийте отриманий id, відредагуйте й видаліть його; id може бути більшим за 4.
 
 ## Збережені скріншоти лабораторної №4
 
@@ -246,6 +337,6 @@ Test client не виконує JavaScript. Через Playwright для лаб�
 3. На цій самій сторінці натиснути «Темна» (`profile-dark.png`).
 4. Обидві теми на вузькому екрані (`profile-light-mobile.png`, `profile-dark-mobile.png`).
 5. Натиснути «Видалити всі cookies застосунку»: login із повідомленням про завершення входу (`cookies-cleared.png`).
-6. Для поточного стану проєкту зробити скріншот термінала: команда тестів, `Ran 64 tests`, `OK`; структура проєкту; `git log -4 --oneline` і `git status`.
+6. Для поточного стану проєкту зробити скріншот термінала: команда тестів, `Ran 84 tests`, `OK`; структура проєкту; `git log -6 --oneline` і `git status`.
 
 Повна локальна папка з шістьма PNG: `D:\UNIVERSYTY\WebPython\flask_app_Venhrynovych\screenshots\lab4`.
