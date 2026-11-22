@@ -24,6 +24,7 @@ class DevelopmentConfig(Config):
 
 class TestingConfig(Config):
     TESTING = True
+    BCRYPT_LOG_ROUNDS = 4
     SECRET_KEY = 'test-only-key-not-for-server'
     SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
 

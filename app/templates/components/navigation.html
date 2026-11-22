@@ -33,17 +33,19 @@
                            href="{{ url_for('products.index') }}"{% if request.blueprint == 'products' %} aria-current="page"{% endif %}>Товари</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link{% if request.endpoint == 'users.profile' %} active{% endif %}"
-                           href="{{ url_for('users.profile') }}"{% if request.endpoint == 'users.profile' %} aria-current="page"{% endif %}>Профіль</a>
-                    </li>
-                    <li class="nav-item">
                         <a class="nav-link{% if request.blueprint == 'posts' %} active{% endif %}"
                            href="{{ url_for('posts.all_posts') }}"{% if request.blueprint == 'posts' %} aria-current="page"{% endif %}>Пости</a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link{% if request.endpoint == 'users.login' %} active{% endif %}"
-                           href="{{ url_for('users.login') }}"{% if request.endpoint == 'users.login' %} aria-current="page"{% endif %}>Вхід</a>
-                    </li>
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('account') }}">Профіль</a></li>
+                    <li class="nav-item"><form method="post" action="{{ url_for('users.logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="nav-link border-0 bg-transparent">Вихід</button>
+                    </form></li>
+                    {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('users.register') }}">Реєстрація</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('users.login') }}">Вхід</a></li>
+                    {% endif %}
                 </ul>
                 <ul class="navbar-nav section-links" aria-label="Секції резюме">
                     <li class="nav-item"><a class="nav-link" href="{{ url_for('main', _anchor='about') }}">Про себе</a></li>

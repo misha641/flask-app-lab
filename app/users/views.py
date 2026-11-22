@@ -1,23 +1,19 @@
-from functools import wraps
 import re
 
 from flask import current_app, flash, redirect, render_template, request, session, url_for
 
+from flask_login import current_user, login_required, login_user, logout_user
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+
+from app.extensions import db
 from . import users_bp
+from .forms import LoginForm, RegistrationForm
+from .models import User
 
 COOKIE_PREFIX = 'lab4_'
 THEME_COOKIE = 'lab4_theme'
 MAX_COOKIE_AGE = 365 * 24 * 60 * 60
-
-
-def login_required(view):
-    @wraps(view)
-    def wrapped(*args, **kwargs):
-        if 'username' not in session:
-            flash('Спочатку увійдіть до свого профілю.', 'warning')
-            return redirect(url_for('users.login'))
-        return view(*args, **kwargs)
-    return wrapped
 
 
 def cookie_name(key):
@@ -41,28 +37,55 @@ def admin():
     return redirect(url_for('users.greetings', name='administrator', age=45))
 
 
+@users_bp.route('/register', methods=['GET', 'POST'])
+def register():
+    if current_user.is_authenticated:
+        return redirect(url_for('account'))
+    form = RegistrationForm()
+    if form.validate_on_submit():
+        user = User(username=form.username.data, email=form.email.data)
+        user.set_password(form.password.data)
+        db.session.add(user)
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash('Користувач із таким ім’ям або email уже існує.', 'danger')
+        else:
+            flash('Реєстрація успішна! Увійдіть до свого облікового запису.', 'success')
+            return redirect(url_for('users.login'))
+    return render_template('users/register.html', title='Реєстрація', form=form)
+
+
 @users_bp.route('/login', methods=['GET', 'POST'])
 def login():
+    if current_user.is_authenticated:
+        return redirect(url_for('account'))
+    form = LoginForm()
     if request.method == 'POST':
-        username = request.form.get('username', '')
-        password = request.form.get('password', '')
-        # Демонстраційні дані лабораторної, не справжній обліковий запис.
-        if username == 'misha' and password == 'lab4pass':
-            session.clear()
-            session['username'] = username
-            flash('Вхід виконано успішно.', 'success')
-            return redirect(url_for('users.profile'))
+        if form.validate_on_submit():
+            user = db.session.scalar(select(User).where(func.lower(User.username) == form.username.data))
+            if user is not None and user.check_password(form.password.data):
+                session.clear()
+                login_user(user)
+                flash('Вхід виконано успішно.', 'success')
+                return redirect(url_for('account'))
         flash('Неправильне ім’я користувача або пароль.', 'danger')
         return redirect(url_for('users.login'))
-    # Повідомлення після очищення беремо з фіксованого списку.
-    # Форма входу створить нову анонімну сесію лише для CSRF.
     notices = {
         'cookies-cleared': 'Попередні cookies цього застосунку видалено. Вхід завершено; сторонні cookies залишено. Форма входу створила нову анонімну сесію для CSRF.',
         'session-cleared': 'Cookie сесії видалено. Вхід завершено. Форма входу створила нову анонімну сесію для CSRF.',
     }
-    return render_template(
-        'users/login.html', title='Вхід', notice=notices.get(request.args.get('notice')),
-    )
+    return render_template('users/login.html', title='Вхід', form=form,
+                           notice=notices.get(request.args.get('notice')))
+
+
+@users_bp.route('')
+@users_bp.route('/list')
+@login_required
+def user_list():
+    users = db.session.scalars(select(User).order_by(User.id)).all()
+    return render_template('users/list.html', title='Користувачі', users=users, user_count=len(users))
 
 
 @users_bp.route('/profile')
@@ -71,12 +94,13 @@ def profile():
     theme = request.cookies.get(THEME_COOKIE, 'light')
     if theme not in ('light', 'dark'):
         theme = 'light'
-    return render_template('users/profile.html', title='Профіль', theme=theme)
+    return render_template('users/account.html', title='Профіль', theme=theme)
 
 
 @users_bp.route('/logout', methods=['POST'])
 @login_required
 def logout():
+    logout_user()
     session.clear()
     flash('Ви вийшли з профілю.', 'info')
     return redirect(url_for('users.login'))
@@ -111,6 +135,7 @@ def delete_cookie():
     key = request.form.get('key', '')
     session_name = current_app.config['SESSION_COOKIE_NAME']
     if key == session_name:
+        logout_user()
         session.clear()
         response = redirect(url_for('users.login', notice='session-cleared'))
         response.delete_cookie(session_name, path='/')
@@ -131,6 +156,7 @@ def delete_cookie():
 @users_bp.route('/cookies/delete-all', methods=['POST'])
 @login_required
 def delete_all_cookies():
+    logout_user()
     session.clear()
     response = redirect(url_for('users.login', notice='cookies-cleared'))
     session_name = current_app.config['SESSION_COOKIE_NAME']

@@ -9,6 +9,9 @@ from support import IsolatedAppTestCase
 
 
 class ClientTestCase(IsolatedAppTestCase):
+    def setUp(self):
+        super().setUp()
+        self.seed_login_user()
 
     def login(self, **kwargs):
         return self.client.post('/users/login', data={'username': 'misha', 'password': 'lab4pass'}, **kwargs)
@@ -25,25 +28,26 @@ class AuthTests(ClientTestCase):
         self.assertEqual(response.status_code, 200)
         html = response.get_data(as_text=True)
         self.assertIn('name="username"', html)
-        self.assertIn('name="password" type="password"', html)
+        self.assertIn('name="password"', html)
+        self.assertIn('type="password"', html)
         self.assertIn('method="post"', html)
-        for path in ['/homepage', '/', '/contacts', '/products/', '/users/login', '/users/profile']:
+        for path in ['/homepage', '/', '/contacts', '/products/', '/users/login', '/users/register']:
             self.assertIn(f'href="{path}"', html)
 
     def test_guest_profile_redirect_and_flash(self):
         response = self.client.get('/users/profile')
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.location, '/users/login')
+        self.assertTrue(response.location.startswith('/users/login'))
         html = self.client.get(response.location).get_data(as_text=True)
         self.assertIn('alert-warning', html)
         self.assertIn('Спочатку увійдіть', html)
 
-    def test_correct_login_stores_only_username_and_redirects(self):
+    def test_correct_login_stores_user_id_and_redirects(self):
         response = self.login()
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.location, '/users/profile')
+        self.assertEqual(response.location, '/account')
         with self.client.session_transaction() as session:
-            self.assertEqual(session['username'], 'misha')
+            self.assertEqual(session['_user_id'], '1')
             self.assertNotIn('password', session)
             self.assertIn(('success', 'Вхід виконано успішно.'), session['_flashes'])
 
@@ -54,12 +58,12 @@ class AuthTests(ClientTestCase):
             with self.subTest(data=data):
                 response = self.client.post('/users/login', data=data)
                 self.assertEqual(response.status_code, 302)
-                self.assertEqual(response.location, '/users/login')
+                self.assertTrue(response.location.startswith('/users/login'))
                 html = self.client.get(response.location).get_data(as_text=True)
                 self.assertIn('alert-danger', html)
                 self.assertIn('Неправильне ім’я користувача або пароль.', html)
                 with self.client.session_transaction() as session:
-                    self.assertNotIn('username', session)
+                    self.assertNotIn('_user_id', session)
 
     def test_profile_name_and_flash_consumed_once(self):
         response = self.login(follow_redirects=True)
@@ -68,9 +72,13 @@ class AuthTests(ClientTestCase):
         self.assertIn('alert-success', response.get_data(as_text=True))
         self.assertNotIn('Вхід виконано успішно.', self.client.get('/users/profile').get_data(as_text=True))
 
-    def test_profile_uses_and_escapes_session_name(self):
-        with self.client.session_transaction() as session:
-            session['username'] = '<b>Student</b>'
+    def test_profile_uses_and_escapes_current_user_name(self):
+        from app import db
+        from app.users.models import User
+        self.login()
+        with self.app.app_context():
+            db.session.get(User, 1).username = '<b>Student</b>'
+            db.session.commit()
         html = self.client.get('/users/profile').get_data(as_text=True)
         self.assertIn('&lt;b&gt;Student&lt;/b&gt;', html)
         self.assertNotIn('<b>Student</b>', html)
@@ -80,14 +88,14 @@ class AuthTests(ClientTestCase):
         self.client.post('/users/theme', data={'theme': 'dark'})
         response = self.client.post('/users/logout')
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.location, '/users/login')
+        self.assertTrue(response.location.startswith('/users/login'))
         with self.client.session_transaction() as session:
-            self.assertNotIn('username', session)
+            self.assertNotIn('_user_id', session)
         html = self.client.get('/users/login').get_data(as_text=True)
         self.assertIn('Ви вийшли з профілю.', html)
         self.assertIn('alert-info', html)
         self.assertEqual(self.client.get_cookie('lab4_theme').value, 'dark')
-        self.assertEqual(self.client.get('/users/profile').location, '/users/login')
+        self.assertTrue(self.client.get('/users/profile').location.startswith('/users/login'))
 
     def test_all_mutations_require_post(self):
         self.login()
@@ -102,7 +110,7 @@ class AuthTests(ClientTestCase):
             with self.subTest(path=path):
                 response = self.client.post(path, data={'key': 'note', 'value': 'changed', 'max_age': '60', 'theme': 'dark'})
                 self.assertEqual(response.status_code, 302)
-                self.assertEqual(response.location, '/users/login')
+                self.assertTrue(response.location.startswith('/users/login'))
                 self.assertEqual(self.client.get_cookie('lab4_note').value, 'keep')
                 self.assertIsNone(self.client.get_cookie('lab4_theme'))
 
@@ -169,7 +177,7 @@ class CookieTests(ClientTestCase):
                 response = self.add_cookie(key=key, follow_redirects=True)
                 self.assertIn('Службову cookie', response.get_data(as_text=True))
                 with self.client.session_transaction() as session:
-                    self.assertEqual(session['username'], 'misha')
+                    self.assertEqual(session['_user_id'], '1')
         self.assertIsNone(self.client.get_cookie('lab4_theme'))
 
     def test_configured_session_name_is_reserved(self):
@@ -180,7 +188,7 @@ class CookieTests(ClientTestCase):
             response = self.add_cookie(key=key, follow_redirects=True)
             self.assertIn('Службову cookie', response.get_data(as_text=True))
             with self.client.session_transaction() as session:
-                self.assertEqual(session['username'], 'misha')
+                self.assertEqual(session['_user_id'], '1')
 
     def test_delete_cookie_by_full_key(self):
         self.add_cookie()
@@ -213,10 +221,10 @@ class CookieTests(ClientTestCase):
         self.assertEqual(response.request.path, '/users/login')
         self.assertIn('Cookie сесії видалено.', response.get_data(as_text=True))
         with self.client.session_transaction() as session:
-            self.assertNotIn('username', session)
+            self.assertNotIn('_user_id', session)
             self.assertIn('csrf_token', session)
         self.assertIsNotNone(self.client.get_cookie('lab4_note'))
-        self.assertEqual(self.client.get('/users/profile').location, '/users/login')
+        self.assertTrue(self.client.get('/users/profile').location.startswith('/users/login'))
 
     def test_delete_all_removes_app_cookies_and_preserves_foreign(self):
         self.add_cookie()
@@ -229,9 +237,9 @@ class CookieTests(ClientTestCase):
         for key in ['lab4_note', 'lab4_theme']:
             self.assertIsNone(self.client.get_cookie(key))
         with self.client.session_transaction() as session:
-            self.assertNotIn('username', session)
+            self.assertNotIn('_user_id', session)
         self.assertEqual(self.client.get_cookie('other_app').value, 'keep')
-        self.assertEqual(self.client.get('/users/profile').location, '/users/login')
+        self.assertTrue(self.client.get('/users/profile').location.startswith('/users/login'))
 
     def test_theme_cookie_persists_and_profile_uses_it(self):
         for theme in ['dark', 'light']:

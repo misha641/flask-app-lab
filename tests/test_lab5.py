@@ -264,6 +264,10 @@ class ProductCrudTests(IsolatedAppTestCase):
 
 
 class CSRFTests(IsolatedAppTestCase):
+    def setUp(self):
+        super().setUp()
+        self.seed_login_user()
+
     def test_missing_and_wrong_tokens_rejected_on_all_post_routes(self):
         paths = ['/contact', '/contacts', '/users/login', '/users/logout', '/users/theme',
                  '/users/cookies/add', '/users/cookies/delete', '/users/cookies/delete-all',

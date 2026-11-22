@@ -12,7 +12,7 @@ class CSRFClient(FlaskClient):
     def post(self, *args, csrf=True, **kwargs):
         # Отримуємо справжній токен через GET, як браузер. Захист не вимикається.
         if csrf:
-            page = self.get('/users/login').get_data(as_text=True)
+            page = self.get('/users/login', follow_redirects=True).get_data(as_text=True)
             token = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', page).group(1)
             data = dict(kwargs.get('data') or {})
             data.setdefault('csrf_token', token)
@@ -38,6 +38,15 @@ class IsolatedAppTestCase(unittest.TestCase):
         self.addCleanup(self.close_database)
         self.app.test_client_class = CSRFClient
         self.client = self.app.test_client()
+
+    def seed_login_user(self):
+        from app.users.models import User
+        with self.app.app_context():
+            db.create_all()
+            user = User(username='misha', email='misha@example.com')
+            user.set_password('lab4pass')
+            db.session.add(user)
+            db.session.commit()
 
     def close_database(self):
         with self.app.app_context():

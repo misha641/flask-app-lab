@@ -182,7 +182,7 @@ class PostTests(IsolatedAppTestCase):
         for path in ['/post', '/post/create', f'/post/{post_id}', f'/post/{post_id}/update', f'/post/{post_id}/delete']:
             page = self.client.get(path).text
             self.assertIn('/post/static/css/posts.css', page)
-            for url in ['/homepage', '/', '/contacts', '/products/', '/users/profile', '/post']:
+            for url in ['/homepage', '/', '/contacts', '/products/', '/users/register', '/post']:
                 self.assertIn(f'href="{url}"', page)
         self.assertIn('/post/static/img/default.jpg', self.client.get('/post').text)
         self.assertIn('href="/post"', self.client.get('/contacts').text)

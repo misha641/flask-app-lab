@@ -5,7 +5,7 @@ from flask import Flask, render_template
 from flask_wtf.csrf import CSRFError
 
 from .config import PROJECT_ROOT, configurations
-from .extensions import csrf, db, migrate
+from .extensions import bcrypt, csrf, db, login_manager, migrate
 
 
 def create_app(config_name=None, config_overrides=None):
@@ -27,6 +27,8 @@ def create_app(config_name=None, config_overrides=None):
     if not app.config['SECRET_KEY']:
         raise RuntimeError('Налаштуйте SECRET_KEY у змінній середовища або локальному .env.')
 
+    bcrypt.init_app(app)
+    login_manager.init_app(app)
     csrf.init_app(app)
     db.init_app(app)
     migrate.init_app(app, db)
@@ -42,6 +44,8 @@ def create_app(config_name=None, config_overrides=None):
     app.register_blueprint(users_bp)
     app.register_blueprint(products_bp)
     app.register_blueprint(post_bp)
+    from .users.views import profile
+    app.add_url_rule('/account', endpoint='account', view_func=profile)
 
     @app.errorhandler(404)
     def not_found(error):

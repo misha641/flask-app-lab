@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-intro"><p class="eyebrow">Спільнота</p><h1>{{ title }}</h1>
+<p class="intro-description">Зареєстровано користувачів: <strong>{{ user_count }}</strong></p></div>
+<section class="form-card"><div class="table-responsive"><table class="table">
+<thead><tr><th>ID</th><th>Ім’я користувача</th><th>Email</th></tr></thead>
+<tbody>{% for user in users %}<tr><td>{{ user.id }}</td><td>{{ user.username }}</td><td>{{ user.email }}</td></tr>
+{% else %}<tr><td colspan="3">Зареєстрованих користувачів поки немає.</td></tr>{% endfor %}</tbody>
+</table></div><a href="{{ url_for('account') }}">До профілю</a></section>
+{% endblock %}
