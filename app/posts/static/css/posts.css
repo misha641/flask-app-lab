@@ -39,3 +39,6 @@
     .post-image { height: 160px; }
     .post-form, .post-detail { padding: 1.25rem; }
 }
+
+.post-tags { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 1rem 0; list-style: none; }
+.post-tag { padding: .35rem .8rem; border-radius: 999px; background: #e8f0fe; border: 1px solid #b7cdf4; color: #234a80; font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }

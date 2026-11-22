@@ -19,3 +19,8 @@ instance/
 *.sqlite-wal
 *.sqlite-shm
 screenshots/lab6/
+
+.vscode/
+*.sqlite.bak
+*.db
+*.db.bak

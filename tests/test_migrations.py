@@ -29,11 +29,11 @@ class MigrationTests(IsolatedAppTestCase):
             db.session.execute(text("INSERT INTO posts (id,title,content,posted,category) "
                                     "VALUES (7,'Before upgrade','Keep this text','2026-01-02 10:00:00','tech')"))
             db.session.commit()
-            upgrade(directory=MIGRATIONS)
-            post = db.session.get(Post, 7)
+            upgrade(directory=MIGRATIONS, revision=HEAD)
+            post = db.session.execute(text('SELECT * FROM posts WHERE id=7')).one()
             self.assertEqual(post.title, 'Before upgrade')
             self.assertEqual(post.content, 'Keep this text')
-            self.assertEqual(post.posted.year, 2026)
+            self.assertEqual(str(post.posted)[:4], '2026')
             self.assertTrue(post.is_active)
             self.assertEqual(post.author, 'Anonymous')
             self.assertEqual(db.session.execute(text('SELECT version_num FROM alembic_version')).scalar_one(), HEAD)
@@ -41,12 +41,12 @@ class MigrationTests(IsolatedAppTestCase):
 
     def test_both_migrations_apply_to_clean_database_and_upgrade_is_repeatable(self):
         with self.app.app_context():
-            upgrade(directory=MIGRATIONS)
-            upgrade(directory=MIGRATIONS)
+            upgrade(directory=MIGRATIONS, revision=HEAD)
+            upgrade(directory=MIGRATIONS, revision=HEAD)
             self.assertEqual(inspect(db.engine).get_table_names(), ['alembic_version', 'posts'])
-            post = Post(title='After upgrade', content='Model defaults')
-            db.session.add(post)
+            db.session.execute(text("INSERT INTO posts(title,content,posted,category) VALUES ('After upgrade','Defaults','2026-01-02 10:00:00','other')"))
             db.session.commit()
+            post = db.session.execute(text('SELECT * FROM posts')).one()
             self.assertTrue(post.is_active)
             self.assertEqual(post.author, 'Anonymous')
             self.assertEqual(post.category, 'other')

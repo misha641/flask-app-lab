@@ -21,6 +21,7 @@ def create_app(config_name=None, config_overrides=None):
             SECRET_KEY=os.environ.get('SECRET_KEY'),
             SQLALCHEMY_DATABASE_URI=os.environ.get('DATABASE_URL', 'sqlite:///data.sqlite'),
         )
+    app.config['SQLALCHEMY_ECHO'] = os.environ.get('SQLALCHEMY_ECHO', '').lower() in {'1', 'true', 'yes'}
     if config_overrides:
         app.config.update(config_overrides)
     if not app.config['SECRET_KEY']:
@@ -34,7 +35,8 @@ def create_app(config_name=None, config_overrides=None):
     from .users import users_bp
     from .products import products_bp
     from .posts import post_bp
-    from .posts.models import Post
+    from .posts.models import Post, Tag
+    from .users.models import User
 
     register_routes(app)
     app.register_blueprint(users_bp)
@@ -57,6 +59,6 @@ def create_app(config_name=None, config_overrides=None):
 
     @app.shell_context_processor
     def shell_context():
-        return {'db': db, 'Post': Post}
+        return {'db': db, 'Post': Post, 'User': User, 'Tag': Tag}
 
     return app

@@ -1,0 +1,38 @@
+-- SELECT 1; parameters=()
+SELECT posts.id, posts.title, posts.content, posts.posted, posts.category, posts.is_active, posts.author_id 
+FROM posts ORDER BY posts.id
+
+-- SELECT 2; parameters=(2,)
+SELECT users.id, users.username, users.email, users.password 
+FROM users 
+WHERE users.id = ?
+
+-- SELECT 3; parameters=(1,)
+SELECT tags.id, tags.name 
+FROM tags, post_tags 
+WHERE ? = post_tags.post_id AND tags.id = post_tags.tag_id ORDER BY tags.id
+
+-- SELECT 4; parameters=(2,)
+SELECT tags.id, tags.name 
+FROM tags, post_tags 
+WHERE ? = post_tags.post_id AND tags.id = post_tags.tag_id ORDER BY tags.id
+
+-- SELECT 5; parameters=(1,)
+SELECT users.id, users.username, users.email, users.password 
+FROM users 
+WHERE users.id = ?
+
+-- SELECT 6; parameters=(3,)
+SELECT tags.id, tags.name 
+FROM tags, post_tags 
+WHERE ? = post_tags.post_id AND tags.id = post_tags.tag_id ORDER BY tags.id
+
+-- SELECT 7; parameters=(4,)
+SELECT tags.id, tags.name 
+FROM tags, post_tags 
+WHERE ? = post_tags.post_id AND tags.id = post_tags.tag_id ORDER BY tags.id
+
+-- SELECT 8; parameters=(5,)
+SELECT tags.id, tags.name 
+FROM tags, post_tags 
+WHERE ? = post_tags.post_id AND tags.id = post_tags.tag_id ORDER BY tags.id

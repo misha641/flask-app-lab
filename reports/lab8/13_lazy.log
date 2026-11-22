@@ -1,0 +1,44 @@
+>>> 2026-11-22 21:40:57,388 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-11-22 21:40:57,398 INFO sqlalchemy.engine.Engine SELECT posts.id, posts.title, posts.content, posts.posted, posts.category, posts.is_active, posts.author_id 
+FROM posts ORDER BY posts.id
+2026-11-22 21:40:57,398 INFO sqlalchemy.engine.Engine [generated in 0.00032s] ()
+2026-11-22 21:40:57,402 INFO sqlalchemy.engine.Engine SELECT users.id, users.username, users.email, users.password 
+FROM users 
+WHERE users.id = ?
+2026-11-22 21:40:57,402 INFO sqlalchemy.engine.Engine [generated in 0.00031s] (2,)
+2026-11-22 21:40:57,405 INFO sqlalchemy.engine.Engine SELECT tags.id, tags.name 
+FROM tags, post_tags 
+WHERE ? = post_tags.post_id AND tags.id = post_tags.tag_id ORDER BY tags.id
+2026-11-22 21:40:57,405 INFO sqlalchemy.engine.Engine [generated in 0.00028s] (1,)
+1 | Olha test post 1 | olha | Python, Flask
+2026-11-22 21:40:57,406 INFO sqlalchemy.engine.Engine SELECT tags.id, tags.name 
+FROM tags, post_tags 
+WHERE ? = post_tags.post_id AND tags.id = post_tags.tag_id ORDER BY tags.id
+2026-11-22 21:40:57,406 INFO sqlalchemy.engine.Engine [cached since 0.001649s ago] (2,)
+2 | Olha test post 2 | olha | Python, SQLAlchemy
+2026-11-22 21:40:57,407 INFO sqlalchemy.engine.Engine SELECT users.id, users.username, users.email, users.password 
+FROM users 
+WHERE users.id = ?
+2026-11-22 21:40:57,407 INFO sqlalchemy.engine.Engine [cached since 0.005766s ago] (1,)
+2026-11-22 21:40:57,408 INFO sqlalchemy.engine.Engine SELECT tags.id, tags.name 
+FROM tags, post_tags 
+WHERE ? = post_tags.post_id AND tags.id = post_tags.tag_id ORDER BY tags.id
+2026-11-22 21:40:57,409 INFO sqlalchemy.engine.Engine [cached since 0.003992s ago] (3,)
+3 | Вибір автора — пункт 8 | misha | SQLAlchemy
+2026-11-22 21:40:57,410 INFO sqlalchemy.engine.Engine SELECT tags.id, tags.name 
+FROM tags, post_tags 
+WHERE ? = post_tags.post_id AND tags.id = post_tags.tag_id ORDER BY tags.id
+2026-11-22 21:40:57,410 INFO sqlalchemy.engine.Engine [cached since 0.005098s ago] (4,)
+4 | Два теги — пункт 11 | misha | Python, SQLAlchemy
+2026-11-22 21:40:57,411 INFO sqlalchemy.engine.Engine SELECT tags.id, tags.name 
+FROM tags, post_tags 
+WHERE ? = post_tags.post_id AND tags.id = post_tags.tag_id ORDER BY tags.id
+2026-11-22 21:40:57,411 INFO sqlalchemy.engine.Engine [cached since 0.00637s ago] (5,)
+5 | ORM practice 5 | misha | Flask
+MEASUREMENT: {"variant": "Without options", "post_count": 5, "select_count": 8, "rows": [{"id": 1, "title": "Olha test post 1", "author": "olha", "tags": ["Python", "Flask"]}, {"id": 2, "title": "Olha test post 2", "author": "olha", "tags": ["Python", "SQLAlchemy"]}, {"id": 3, "title": "Вибір автора — пункт 8", "author": "misha", "tags": ["SQLAlchemy"]}, {"id": 4, "title": "Два теги — пункт 11", "author": "misha", "tags": ["Python", "SQLAlchemy"]}, {"id": 5, "title": "ORM practice 5", "author": "misha", "tags": ["Flask"]}]}
+>>> 2026-11-22 21:40:57,414 INFO sqlalchemy.engine.Engine ROLLBACK
+Python 3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)] on win32
+App: app
+Instance: D:\UNIVERSYTY\WebPython\flask_app_Venhrynovych\instance
+
+now exiting InteractiveConsole...

@@ -1,0 +1,32 @@
+{
+  "backup": "D:\\UNIVERSYTY\\WebPython\\flask_app_Venhrynovych\\instance\\data.sqlite.before_tags.20261122_161358.bak",
+  "posts_before": [
+    [
+      1,
+      2,
+      "Olha test post 1",
+      "Test content for laboratory 8, post 1.",
+      "2026-11-22 14:09:57.052976",
+      "tech",
+      1
+    ],
+    [
+      2,
+      2,
+      "Olha test post 2",
+      "Test content for laboratory 8, post 2.",
+      "2026-11-22 14:09:57.053814",
+      "tech",
+      1
+    ],
+    [
+      3,
+      1,
+      "Вибір автора — пункт 8",
+      "Допис створено через форму з автором misha, обраним зі списку користувачів.",
+      "2026-11-22 14:12:00.000000",
+      "other",
+      1
+    ]
+  ]
+}

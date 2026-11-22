@@ -1,0 +1,50 @@
+{
+  "variant": "joinedload + selectinload",
+  "post_count": 5,
+  "select_count": 2,
+  "rows": [
+    {
+      "id": 1,
+      "title": "Olha test post 1",
+      "author": "olha",
+      "tags": [
+        "Python",
+        "Flask"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Olha test post 2",
+      "author": "olha",
+      "tags": [
+        "Python",
+        "SQLAlchemy"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Вибір автора — пункт 8",
+      "author": "misha",
+      "tags": [
+        "SQLAlchemy"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Два теги — пункт 11",
+      "author": "misha",
+      "tags": [
+        "Python",
+        "SQLAlchemy"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "ORM practice 5",
+      "author": "misha",
+      "tags": [
+        "Flask"
+      ]
+    }
+  ]
+}

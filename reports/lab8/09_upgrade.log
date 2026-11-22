@@ -1,0 +1,6 @@
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 15584098710e -> d4f1b13e5952, Add tags and post_tags
+Migration upgrade/downgrade on copy: PASS
+Existing posts and authors unchanged: PASS
+[(0, 0, 'tags', 'tag_id', 'id', 'NO ACTION', 'NO ACTION', 'NONE'), (1, 0, 'posts', 'post_id', 'id', 'NO ACTION', 'NO ACTION', 'NONE')]

@@ -5,6 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app import db
 from app.posts.models import Post
+from app.users.models import User
 from support import IsolatedAppTestCase
 
 
@@ -13,16 +14,21 @@ class PostTests(IsolatedAppTestCase):
         super().setUp()
         with self.app.app_context():
             db.create_all()
+            for name in ('Original author', 'misha'):
+                user = User(username=name, email=name.replace(' ', '') + '@example.com')
+                user.set_password('test-password')
+                db.session.add(user)
+            db.session.commit()
 
     def values(self, **changes):
         return {'title': 'Навчальний пост', 'content': 'Повний текст публікації.',
-                'enabled': 'y', 'publish_date': '2026-11-07T12:30', 'category': 'tech', **changes}
+                'enabled': 'y', 'publish_date': '2026-11-07T12:30', 'category': 'tech', 'author_id': '1', **changes}
 
     def seed(self, **changes):
         with self.app.app_context():
             post = Post(**{'title': 'Original title', 'content': 'Original content',
                            'posted': datetime(2026, 1, 2, 10, 30), 'category': 'news',
-                           'author': 'Original author', 'is_active': True, **changes})
+                           'author_id': 1, 'is_active': True, **changes})
             db.session.add(post)
             db.session.commit()
             return post.id
@@ -32,12 +38,12 @@ class PostTests(IsolatedAppTestCase):
             return [{column.name: getattr(post, column.name) for column in Post.__table__.columns}
                     for post in db.session.scalars(db.select(Post).order_by(Post.id))]
 
-    def test_create_post_anonymous_and_prg(self):
+    def test_create_post_selected_author_and_prg(self):
         response = self.client.post('/post/create', data=self.values(author='forged'))
         self.assertEqual(response.status_code, 302)
         post, = self.records()
         self.assertEqual(response.location, f"/post/{post['id']}")
-        self.assertEqual(post['author'], 'Anonymous')
+        self.assertEqual(post['author_id'], 1)
         self.assertEqual(post['title'], 'Навчальний пост')
         self.assertEqual(post['posted'], datetime(2026, 11, 7, 12, 30))
         self.assertTrue(post['is_active'])
@@ -47,11 +53,11 @@ class PostTests(IsolatedAppTestCase):
         self.client.get(response.location)
         self.assertEqual(len(self.records()), 1)
 
-    def test_author_comes_from_existing_login_session(self):
+    def test_author_comes_from_selected_user_not_login_session(self):
         self.client.post('/users/login', data={'username': 'misha', 'password': 'lab4pass'})
-        self.client.post('/post/create', data=self.values(author='fake'))
-        self.assertEqual(self.records()[0]['author'], 'misha')
-        self.assertNotIn('name="author"', self.client.get('/post/create').text)
+        self.client.post('/post/create', data=self.values(author='fake', author_id='2'))
+        self.assertEqual(self.records()[0]['author_id'], 2)
+        self.assertIn('name="author_id"', self.client.get('/post/create').text)
 
     def test_list_active_posts_by_date_descending_and_excerpt(self):
         older = self.seed(title='Old active', posted=datetime(2025, 1, 1), content='x'*100+'TAIL_ONLY_IN_DETAIL')
@@ -92,7 +98,7 @@ class PostTests(IsolatedAppTestCase):
         self.assertEqual(response.status_code, 302)
         post, = self.records()
         self.assertEqual(post['id'], post_id)
-        self.assertEqual(post['author'], 'Original author')
+        self.assertEqual(post['author_id'], 1)
         self.assertFalse(post['is_active'])
         self.assertEqual(post['posted'], datetime(2026, 9, 3, 8, 15))
         self.assertEqual(post['title'], 'Changed title')

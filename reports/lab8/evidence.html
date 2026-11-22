@@ -1,0 +1,30 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><title>Лабораторна 8 — журнали перевірок</title><style>body{font:17px system-ui;max-width:1100px;margin:40px auto;color:#173b39}section{border:1px solid #ccd9d7;border-radius:12px;padding:24px;margin:24px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px Consolas,monospace}td,th{padding:12px;border:1px solid #ccd9d7}table{border-collapse:collapse}</style><h1>Лабораторна 8 — збережені результати</h1><p>Точні журнали виконання CLI; це сторінка звіту, а не скрін термінала.</p><section><h2>7 — дописи авторів ДО підготовки даних</h2><pre>&gt;&gt;&gt; User id=2: olha
+  id=1; title=Olha test post 1
+  id=2; title=Olha test post 2
+User id=1: misha
+EMPTY: no posts
+&gt;&gt;&gt; Python 3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)] on win32
+App: app
+Instance: D:\UNIVERSYTY\WebPython\flask_app_Venhrynovych\instance
+
+now exiting InteractiveConsole...
+</pre></section><section><h2>9 — міграція тегів</h2><pre>INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 15584098710e -&gt; d4f1b13e5952, Add tags and post_tags
+Migration upgrade/downgrade on copy: PASS
+Existing posts and authors unchanged: PASS
+[(0, 0, &#x27;tags&#x27;, &#x27;tag_id&#x27;, &#x27;id&#x27;, &#x27;NO ACTION&#x27;, &#x27;NO ACTION&#x27;, &#x27;NONE&#x27;), (1, 0, &#x27;posts&#x27;, &#x27;post_id&#x27;, &#x27;id&#x27;, &#x27;NO ACTION&#x27;, &#x27;NO ACTION&#x27;, &#x27;NONE&#x27;)]</pre></section><section><h2>10 — append і двосторонній зв’язок</h2><pre>&gt;&gt;&gt; TAGS FOR POST: 1 Olha test post 1 [(1, &#x27;Python&#x27;), (2, &#x27;Flask&#x27;)]
+POSTS FOR TAG: 1 Python [(1, &#x27;Olha test post 1&#x27;), (2, &#x27;Olha test post 2&#x27;)]
+&gt;&gt;&gt; Python 3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)] on win32
+App: app
+Instance: D:\UNIVERSYTY\WebPython\flask_app_Venhrynovych\instance
+
+now exiting InteractiveConsole...
+</pre></section><section><h2>11 — перевірка збережених тегів</h2><pre>&gt;&gt;&gt; POINT 8: 3 Вибір автора — пункт 8 1 misha
+POINT 11: 4 Два теги — пункт 11 misha [(1, &#x27;Python&#x27;), (3, &#x27;SQLAlchemy&#x27;)]
+&gt;&gt;&gt; Python 3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)] on win32
+App: app
+Instance: D:\UNIVERSYTY\WebPython\flask_app_Venhrynovych\instance
+
+now exiting InteractiveConsole...
+</pre></section><section><h2>13 — фактичне порівняння SELECT</h2><table><tr><th>Варіант</th><th>Дописи</th><th>SELECT</th></tr><tr><td>Без .options()</td><td>5</td><td>8</td></tr><tr><td>joinedload + selectinload</td><td>5</td><td>2</td></tr></table><p>Два окремі flask shell; однакові дані та порядок; рахуються лише SELECT запиту й циклу.</p></section></html>

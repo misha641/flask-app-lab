@@ -1,10 +1,11 @@
-from flask import flash, redirect, render_template, request, session, url_for
+from flask import flash, redirect, render_template, request, url_for
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
+from app.users.models import User
 from . import post_bp
 from .forms import PostForm
-from .models import CATEGORIES, Post
+from .models import CATEGORIES, Post, Tag
 
 
 @post_bp.route('')
@@ -23,13 +24,22 @@ def detail_post(id):
 def post_form(post=None):
     editing = post is not None
     title = 'Редагувати пост' if editing else 'Додати пост'
-    form = PostForm(obj=post)
+    form = PostForm()
     if editing and request.method == 'GET':
+        form.title.data = post.title
+        form.content.data = post.content
+        form.category.data = post.category
+        form.author_id.data = post.author_id
         form.enabled.data = post.is_active
         form.publish_date.data = post.posted
+        form.tags.data = [tag.id for tag in post.tags]
     if form.validate_on_submit():
-        saved_post = post if editing else Post(author=session.get('username') or 'Anonymous')
-        # Явне зіставлення назв полів; id та author редагування не змінює.
+        selected_author = db.session.get(User, form.author_id.data)
+        selected_tags = db.session.scalars(db.select(Tag).where(Tag.id.in_(form.tags.data)).order_by(Tag.id)).all()
+        saved_post = post if editing else Post()
+        # Явне зіставлення полів форми та ORM-моделі.
+        saved_post.author = selected_author
+        saved_post.tags = selected_tags
         saved_post.title = form.title.data
         saved_post.content = form.content.data
         saved_post.category = form.category.data

@@ -1,0 +1,43 @@
+...........................................................D:\UNIVERSYTY\WebPython\flask_app_Venhrynovych\app\posts\views.py:40: SAWarning: Object of type <Post> not in session, add operation along 'User.posts' will not proceed (This warning originated from the Session 'autoflush' process, which was invoked automatically in response to a user-initiated operation. Consider using ``no_autoflush`` context manager if this warning happened while initializing objects.)
+  saved_post.tags = db.session.scalars(db.select(Tag).where(Tag.id.in_(form.tags.data)).order_by(Tag.id)).all()
+..INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 7524bd91b119, Initial migration
+INFO  [alembic.runtime.migration] Running upgrade 7524bd91b119 -> 634fe0f3d2aa, add is_active, author
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+.INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 7524bd91b119, Initial migration
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 7524bd91b119 -> 634fe0f3d2aa, add is_active, author
+........................INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 7524bd91b119, Initial migration
+INFO  [alembic.runtime.migration] Running upgrade 7524bd91b119 -> 634fe0f3d2aa, add is_active, author
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 634fe0f3d2aa -> a32261450315, Add users table
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade a32261450315 -> 634fe0f3d2aa, Add users table
+.
+----------------------------------------------------------------------
+Ran 87 tests in 13.251s
+
+OK
+
+After avoiding autoflush during form population:
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 4.748s
+
+OK
+
+After avoiding autoflush during form population:
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.740s
+
+OK

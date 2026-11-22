@@ -1,0 +1,3 @@
+﻿Варіант запиту,Кількість дописів,Кількість SELECT
+Без .options(),5,8
+joinedload + selectinload,5,2

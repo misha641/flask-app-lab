@@ -1,0 +1,10 @@
+>>> User id=2: olha
+  id=1; title=Olha test post 1
+  id=2; title=Olha test post 2
+User id=1: misha
+EMPTY: no posts
+>>> Python 3.13.15 (tags/v3.13.15:4061bc4, Aug  5 2026, 13:05:39) [MSC v.1944 64 bit (AMD64)] on win32
+App: app
+Instance: D:\UNIVERSYTY\WebPython\flask_app_Venhrynovych\instance
+
+now exiting InteractiveConsole...
