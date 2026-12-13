@@ -41,7 +41,7 @@ class UserBlueprintTests(IsolatedAppTestCase):
         self.assertIn('class="greeting-menu"', html)
         self.assertIn('href="/users/hi/John?age=30"', html)
         self.assertIn('href="/users/admin"', html)
-        for path in ['/', '/contacts', '/homepage', '/products/', '/products/1']:
+        for path in ['/labs/', '/contacts', '/homepage', '/products/', '/products/1']:
             with self.subTest(path=path):
                 self.assertNotIn('class="greeting-menu"', self.client.get(path).get_data(as_text=True))
 

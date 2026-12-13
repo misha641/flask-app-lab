@@ -6,6 +6,17 @@ from flask_wtf.csrf import CSRFProtect
 from sqlalchemy.orm import DeclarativeBase
 
 
+from sqlite3 import Connection
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
+
+
+@event.listens_for(Engine, 'connect')
+def enable_foreign_keys(connection, _):
+    if isinstance(connection, Connection):
+        connection.execute('PRAGMA foreign_keys=ON')
+
+
 class Base(DeclarativeBase):
     pass
 

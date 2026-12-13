@@ -40,6 +40,23 @@ def create_app(config_name=None, config_overrides=None):
     from .posts.models import Post, Tag
     from .users.models import User
 
+    from .products.shop import shop_home
+    from .products.shop_seed import seed
+    from .cart import bp as cart_bp
+    from .orders import bp as orders_bp, mail
+    from .admin import bp as management_bp, setup
+
+    app.config.update(MAIL_SERVER=os.getenv('MAIL_SERVER','127.0.0.1'),
+                      MAIL_PORT=int(os.getenv('MAIL_PORT','1025')),
+                      MAIL_DEFAULT_SENDER='techora@localhost',
+                      TECHORA_SMTP=os.getenv('TECHORA_SMTP')=='1')
+    mail.init_app(app)
+    app.register_blueprint(cart_bp)
+    app.register_blueprint(orders_bp)
+    app.register_blueprint(management_bp)
+    setup(app)
+    app.cli.add_command(seed)
+    app.add_url_rule('/',endpoint='storefront',view_func=shop_home)
     register_routes(app)
     app.register_blueprint(users_bp)
     app.register_blueprint(products_bp)

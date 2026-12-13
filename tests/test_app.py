@@ -25,7 +25,7 @@ class PageParser(HTMLParser):
 class AppTests(IsolatedAppTestCase):
 
     def test_pages_and_shared_layout(self):
-        for path, title in [('/', 'Резюме'), ('/contacts', 'Контакти'), ('/homepage', 'Головна')]:
+        for path, title in [('/labs/', 'Резюме'), ('/contacts', 'Контакти'), ('/homepage', 'Головна')]:
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
@@ -39,14 +39,14 @@ class AppTests(IsolatedAppTestCase):
 
     def test_resume_sections_and_links_from_both_pages(self):
         section_ids = ['about', 'education', 'skills', 'technologies', 'projects']
-        resume = PageParser(self.client.get('/').get_data(as_text=True))
+        resume = PageParser(self.client.get('/labs/').get_data(as_text=True))
         self.assertEqual([section['id'] for section in resume.elements('section')], section_ids)
-        for path in ['/', '/contacts']:
+        for path in ['/labs/', '/contacts']:
             with self.subTest(path=path):
                 page = PageParser(self.client.get(path).get_data(as_text=True))
                 links = {link.get('href') for link in page.elements('a')}
-                self.assertTrue({'/', '/contacts'}.issubset(links))
-                self.assertTrue({f'/#{section_id}' for section_id in section_ids}.issubset(links))
+                self.assertTrue({'/labs/', '/contacts'}.issubset(links))
+                self.assertTrue({f'/labs/#{section_id}' for section_id in section_ids}.issubset(links))
 
     def test_static_resources(self):
         resources = [
@@ -63,9 +63,9 @@ class AppTests(IsolatedAppTestCase):
                 if path.endswith('.svg'):
                     self.assertEqual(ElementTree.fromstring(response.data).tag, '{http://www.w3.org/2000/svg}svg')
                 response.close()
-        for path in ['/', '/contacts']:
+        for path in ['/labs/', '/contacts']:
             self.assertIn('/static/css/styles.css', self.client.get(path).get_data(as_text=True))
-        self.assertIn('/static/images/avatar.svg', self.client.get('/').get_data(as_text=True))
+        self.assertIn('/static/images/avatar.svg', self.client.get('/labs/').get_data(as_text=True))
 
     def test_contact_form_fields_labels_and_csrf(self):
         page = PageParser(self.client.get('/contacts').get_data(as_text=True))
@@ -95,7 +95,7 @@ class AppTests(IsolatedAppTestCase):
 
     def test_wsgi_app_and_mobile_menu_wiring(self):
         self.assertIsInstance(self.app, Flask)
-        for path in ['/', '/contacts']:
+        for path in ['/labs/', '/contacts']:
             with self.subTest(path=path):
                 html = self.client.get(path).get_data(as_text=True)
                 page = PageParser(html)
@@ -115,10 +115,10 @@ class AppTests(IsolatedAppTestCase):
         self.assertNotIn('<script>alert(1)</script>', html)
 
     def test_navigation_on_all_pages(self):
-        paths = ['/', '/contacts', '/homepage', '/users/hi/John?age=30',
+        paths = ['/labs/', '/contacts', '/homepage', '/users/hi/John?age=30',
                  '/products/', '/products/1', '/products/2', '/products/3']
-        expected = {'/', '/contacts', '/homepage', '/users/hi/John?age=30', '/products/'}
-        expected.update(f'/#{section}' for section in ['about', 'education', 'skills', 'technologies', 'projects'])
+        expected = {'/labs/', '/contacts', '/homepage', '/users/hi/John?age=30', '/products/'}
+        expected.update(f'/labs/#{section}' for section in ['about', 'education', 'skills', 'technologies', 'projects'])
         for path in paths:
             with self.subTest(path=path):
                 response = self.client.get(path)

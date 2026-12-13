@@ -1,0 +1,33 @@
+...........................................................................INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 7524bd91b119, Initial migration
+INFO  [alembic.runtime.migration] Running upgrade 7524bd91b119 -> 634fe0f3d2aa, add is_active, author
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+.INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 7524bd91b119, Initial migration
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 7524bd91b119 -> 634fe0f3d2aa, add is_active, author
+.....................D:\UNIVERSYTY\WebPython\flask_app_Venhrynovych\.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:116: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001C1B74709A0>
+  def _compiler_dispatch(
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+D:\UNIVERSYTY\WebPython\flask_app_Venhrynovych\.venv\Lib\site-packages\sqlalchemy\sql\visitors.py:116: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x000001C1B769C6D0>
+  def _compiler_dispatch(
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.......INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 7524bd91b119, Initial migration
+INFO  [alembic.runtime.migration] Running upgrade 7524bd91b119 -> 634fe0f3d2aa, add is_active, author
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade 634fe0f3d2aa -> a32261450315, Add users table
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade a32261450315 -> 634fe0f3d2aa, Add users table
+.
+----------------------------------------------------------------------
+Ran 105 tests in 11.181s
+
+OK

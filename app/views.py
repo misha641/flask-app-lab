@@ -39,7 +39,7 @@ def home():
 
 def register_routes(app):
     # Зберігаємо попередні endpoint-и main, contacts, home та їхні URL.
-    app.add_url_rule('/', view_func=main)
+    app.add_url_rule('/labs/', view_func=main)
     app.add_url_rule('/contacts', view_func=contacts, methods=['GET', 'POST'])
     app.add_url_rule('/contact', view_func=contacts, methods=['GET', 'POST'])
     app.add_url_rule('/homepage', view_func=home)

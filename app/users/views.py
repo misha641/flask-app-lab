@@ -66,7 +66,10 @@ def login():
         if form.validate_on_submit():
             user = db.session.scalar(select(User).where(func.lower(User.username) == form.username.data))
             if user is not None and user.check_password(form.password.data):
+                basket = session.get('basket', {})
                 session.clear()
+                if basket:
+                    session['basket'] = basket
                 login_user(user)
                 flash('Вхід виконано успішно.', 'success')
                 return redirect(url_for('account'))

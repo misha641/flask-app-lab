@@ -1,0 +1,1 @@
+{% extends 'shop/base.html' %}{% block content %}<h1>Оформлення замовлення</h1><form method="post" class="stack">{{form.hidden_tag()}}{% for f in form if f.name!='csrf_token' %}<label>{{f.label.text}}{{f()}}</label>{% for e in f.errors %}<small>{{e}}</small>{% endfor %}{% endfor %}<button>Замовити · {{total}} ₴</button></form>{% endblock %}
